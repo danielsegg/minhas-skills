@@ -11,7 +11,7 @@ Use this skill to inspect repository changes and create concise, accurate commit
 
 1. Determine the user's intent:
    - If the user asks only for a message, return the commit message and do not run `git commit`.
-   - If the user explicitly asks to make/create/do the commit, inspect changes, stage only appropriate files when needed, then run `git commit`.
+   - If the user says "Faça o commit" or uses any action verb (e.g., make, create, do, commit), inspect changes, stage only appropriate files when needed, then execute `git commit` rather than only displaying the message.
    - If intent is ambiguous, provide the message only.
 2. Inspect repository state with `git status --short`.
 3. Prefer staged changes for the commit message:
@@ -19,7 +19,7 @@ Use this skill to inspect repository changes and create concise, accurate commit
    - Use `git diff` when nothing is staged and the user asked for a message for current changes.
 4. Read relevant files when the diff alone does not explain the purpose.
 5. Do not revert, delete, normalize, or stage unrelated user changes.
-6. If multiple unrelated changes are present, either suggest separate commits or commit only the clearly requested subset.
+6. If there are many staged files or multiple unrelated changes, split the commits into smaller, cohesive groups (by context, module, or change type) for better organization. When executing commits, unstage/restage files (`git restore --staged` / `git add`) as needed to commit each group separately; when only suggesting messages, provide one message per group.
 7. Before committing, verify the final staged diff with `git diff --cached --stat` and, when useful, `git diff --cached`.
 
 ## Message Format
