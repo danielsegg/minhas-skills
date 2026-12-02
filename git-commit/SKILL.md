@@ -19,7 +19,15 @@ Use this skill to inspect repository changes and create concise, accurate commit
    - Use `git diff` when nothing is staged and the user asked for a message for current changes.
 4. Read relevant files when the diff alone does not explain the purpose.
 5. Do not revert, delete, normalize, or stage unrelated user changes.
-6. If there are many staged files or multiple unrelated changes, split the commits into smaller, cohesive groups (by context, module, or change type) for better organization. When executing commits, unstage/restage files (`git restore --staged` / `git add`) as needed to commit each group separately; when only suggesting messages, provide one message per group.
+6. Evaluate whether to split into smaller, atomic commits:
+   - **Single commit**: Keep a single commit when changes are cohesive (one context/goal) and small (up to 5 files or a single well-defined scope).
+   - **Split into smaller groups**: Split into multiple cohesive commits when there are many changed files (e.g., more than 5 files) spanning different responsibilities, or when distinct types/contexts are mixed (e.g., `feat` + `fix`, `refactor` + `feat`, product code + `docs`/`chore`, or independent modules).
+   - **Grouping rules**:
+     - Group files by logical responsibility (same type and scope, such as migrations/models, business logic, views/assets, tests, or documentation).
+     - Order groups by logical dependency (e.g., schema/database or `refactor` before the `feat` that depends on it).
+     - Avoid over-fragmenting (one file per commit without a clear reason) or overly broad groups.
+     - If a single file mixes unrelated contexts, suggest splitting hunks with `git add -p <file>`.
+   - When executing commits, unstage/restage files (`git restore --staged` / `git add`) as needed to commit each group separately in order; when only suggesting messages, provide one message per group.
 7. Before committing, verify the final staged diff with `git diff --cached --stat` and, when useful, `git diff --cached`.
 
 ## Message Format
@@ -58,11 +66,13 @@ Use a scope when it is clear from the changed area, for example `feat(auth): ...
 
 ## Output
 
-When generating only the message, return it in a fenced code block:
+When generating only the message for a single commit, return it in a fenced code block:
 
 ```text
 feat(escopo): descreve a mudanca
 ```
+
+When splitting into smaller groups (message-only), list the numbered groups in recommended order, include the files (or `git add` command) for each group, and provide each commit message in a fenced code block.
 
 When making the commit, run a non-interactive command such as:
 
